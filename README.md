@@ -1,2 +1,1 @@
-# dl-cloud-pipeline
-Automated Cloud-Based Pipeline for Deep Learning Workloads.
+# Automated Cloud-Based Pipeline for Deep Learning Workloads.
