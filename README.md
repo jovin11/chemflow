@@ -7,7 +7,6 @@ A modular template for running reproducible GPU workloads on **stateless cloud i
 <!-- Originally built to support large single-cell deep learning models (e.g. scGPT), -->
 This pipeline is **model-agnostic** and can be reused for any heavy GPU workflow.
 
----
 
 ## Overview
 
@@ -20,15 +19,14 @@ This project provides an automated cloud-based pipeline for deep learning tasks 
 
 The pipeline combines:
 
- >Cloud GPU compute (e.g. Lambda Cloud or similar)
+> _**Cloud GPU compute**_ (e.g. Lambda Cloud or similar)
 
- >Cloud object storage (e.g. Azure Blob, S3, GCS)
+> _**Cloud object storage**_ (e.g. Azure Blob, S3, GCS)
 
- >Docker for reproducible environments
+> _**Docker**_ for reproducible environments
 
- >rclone for efficient, incremental data sync
+> _**rclone**_ for efficient, incremental data sync
 
----
 
 ## Why this exists
 
@@ -46,7 +44,6 @@ This pipeline is designed to:
 - **Make experiments reproducible** via containerized environments and object storage  
 - **Generalise** across projects: plug in any model as a “guest” workload
 
----
 
 ## Core ideas
 
@@ -60,7 +57,6 @@ This pipeline is designed to:
 
 For more detail, see [docs/architecture.md](docs/architecture.md).
 
----
 
 ## What you can use this for
 
@@ -69,7 +65,6 @@ For more detail, see [docs/architecture.md](docs/architecture.md).
 - Running repeatable experiment pipelines for research projects
 - Using the **same pattern** across different models and datasets
 
----
 
 ## Architecture
 
@@ -84,7 +79,6 @@ For more detail, see [docs/architecture.md](docs/architecture.md).
 
 Each step is scripted so that a full run becomes “configure → launch → run → tear down”.
 
----
 
 ## Repository layout (proposed)
 
