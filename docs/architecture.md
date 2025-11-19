@@ -1,6 +1,3 @@
-
----
-
 <!-- And here’s the deeper architecture doc: -->
 
 <!-- docs/architecture.md -->
