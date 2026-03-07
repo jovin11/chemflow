@@ -1,6 +1,6 @@
 <!-- README.md -->
 
-# Automated Cloud-Based Pipeline for Deep Learning Workloads
+# ChemFlow: Automated Cloud-Based Pipeline for Deep Learning Workloads
 
 A modular template for running reproducible GPU workloads on **stateless cloud instances** with **persistent object storage**, **Dockerized environments**, and **automated data sync**.
 
