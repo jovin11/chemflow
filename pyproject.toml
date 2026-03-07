@@ -1,0 +1,12 @@
+[project]
+name = "chemflow"
+version = "0.1.0"
+description = "Lightweight experiment runner for reproducible GPU workflows"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2",
+  "pyyaml>=6",
+]
+
+[project.scripts]
+chemflow = "chemflow.main:app"
