@@ -1,0 +1,10 @@
+run:
+  name: "hello"
+  command: "python -c \"print('hello from chemflow')\""
+  workdir: "."
+
+exec:
+  mode: "local"
+
+sync:
+  enabled: false
