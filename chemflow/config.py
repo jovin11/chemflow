@@ -1,6 +1,6 @@
 # Pydantic is a Python library used to define structured data models with validation.
 # Basically does type and error checking automatically
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 '''
 This file is basically the shape of the input to ChemFlow.
@@ -28,10 +28,17 @@ class ExecConfig(BaseModel):
 class SyncConfig(BaseModel):
     enabled: bool = False
 
+# Containerizer run description
+class DockerConfig(BaseModel):
+    enabled: bool = False
+    image: str | None = None
+    container_workdir: str = "/workspace"
+
 # This is the full config object, which can be later accessed cleanly
 class ChemFlowConfig(BaseModel):
     run: RunConfig
     exec: ExecConfig
+    docker: DockerConfig = Field(default_factory=DockerConfig)
     sync: SyncConfig
 
 

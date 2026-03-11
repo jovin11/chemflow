@@ -1,0 +1,15 @@
+run:
+  name: "hello-docker"
+  command: "python -c \"from pathlib import Path; print('hello from docker chemflow'); Path('/run/out/hello.txt').write_text('hello from docker')\""
+  workdir: "."
+
+exec:
+  mode: "local"
+
+docker:
+  enabled: true
+  image: "python:3.11-slim"
+  container_workdir: "/workspace"
+
+sync:
+  enabled: false

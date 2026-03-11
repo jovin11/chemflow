@@ -80,3 +80,44 @@ def run_local_command(command: str, workdir: str, run_dir: Path) -> int:
             text=True,
         )
     return result.returncode
+
+# Runs the workload inside a Docker container instead of directly on the host.
+def run_local_docker_command(
+        command: str, 
+        workdir: str, 
+        run_dir: Path,
+        image: str,
+        container_workdir: str = "/workspace",
+) -> int:
+    stdout_path = run_dir / "logs" / "stdout.log"
+    stderr_path = run_dir / "logs" / "stderr.log"
+
+    abs_run_dir = run_dir.resolve()
+    abs_workdir = Path(workdir).resolve()
+
+    docker_cmd = [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        f"{abs_run_dir}:/run",
+        "-v",
+        f"{abs_workdir}:{container_workdir}",
+        "-w",
+        container_workdir,
+        image,
+        "sh",
+        "-c",
+        command,
+    ]
+
+    with open(stdout_path, "w") as stdout_f, open(stderr_path, "w") as stderr_f:
+        result = subprocess.run(
+            docker_cmd,
+            stdout=stdout_f,
+            stderr=stderr_f,
+            text=True,
+        )
+
+    return result.returncode
+
