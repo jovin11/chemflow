@@ -3,7 +3,7 @@ from datetime import datetime
 import json
 import subprocess
 import yaml
-
+from chemflow.config import ChemFlowJobConfig
 from chemflow.provenance import now_iso, get_git_commit
 
 '''
@@ -121,3 +121,50 @@ def run_docker_command(
 
     return result.returncode
 
+# Move from previous main(), so is just called in cli.py as run_job()
+def run_job(config: ChemFlowJobConfig, raw_config: dict) -> Path:
+    run_id = make_run_id(config.run.name)
+    run_dir = create_run_dir(run_id)
+
+    save_config_snapshot(run_dir, raw_config)
+
+    started_at = now_iso()
+    exit_code = None
+    status = "failed"
+
+    try:
+        if config.exec.mode != "local":
+            raise NotImplementedError("Only local mode is supported for now.")
+        
+        if config.docker.enabled:
+            if not config.docker.image:
+                raise ValueError("Docker is enabled but no image was provided.")
+            
+            exit_code = run_docker_command(
+                command=config.run.command,
+                workdir=config.run.workdir,
+                run_dir=run_dir,
+                image=config.docker.image,
+                container_workdir=config.docker.container_workdir,
+            )
+        else:
+            exit_code = run_local_command(
+                command=config.run.command,
+                workdir=config.run.workdir,
+                run_dir=run_dir,
+            )
+
+        status = "success" if exit_code == 0 else "failed"
+
+    finally:
+        finished_at = now_iso()
+        write_run_json(
+            run_dir,
+            status=status,
+            command=config.run.command,
+            started_at=started_at,
+            finished_at=finished_at,
+            exit_code=exit_code,
+        )
+
+    return run_dir

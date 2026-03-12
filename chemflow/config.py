@@ -11,6 +11,13 @@ Before ChemFlow can run anything, it needs to know:
 - whether syncing is enabled
 
 config.py defines that structure in code.
+
+Per-job config such as:
+run name
+command
+workdir
+docker image
+execution mode
 '''
 
 # This is the most important section, because it defines the actual job
@@ -35,10 +42,10 @@ class DockerConfig(BaseModel):
     container_workdir: str = "/workspace"
 
 # This is the full config object, which can be later accessed cleanly
-class ChemFlowConfig(BaseModel):
+class ChemFlowJobConfig(BaseModel):
     run: RunConfig
     exec: ExecConfig
     docker: DockerConfig = Field(default_factory=DockerConfig)
-    sync: SyncConfig
+    sync: SyncConfig = Field(default_factory=SyncConfig)
 
 

@@ -10,4 +10,8 @@ dependencies = [
 ]
 
 [project.scripts]
-chemflow = "chemflow.main:app"
+chemflow = "chemflow.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["chemflow*"]
+exclude = ["runs*", "tests*", "docs*", "examples*"]
