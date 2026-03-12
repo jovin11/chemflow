@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Lightweight experiment runner for reproducible GPU workflows"
 requires-python = ">=3.10"
 dependencies = [
+  "typer>=0.12",
   "pydantic>=2",
   "pyyaml>=6",
 ]

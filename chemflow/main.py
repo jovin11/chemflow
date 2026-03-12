@@ -8,7 +8,7 @@ from chemflow.runner import (
     save_config_snapshot,
     write_run_json,
     run_local_command,
-    run_local_docker_command,
+    run_docker_command,
 )
 from chemflow.provenance import now_iso
 
@@ -36,7 +36,7 @@ def main(config_path: str) -> None:
             if not config.docker.image:
                 raise ValueError("Docker is enabled but no image was provided.")
             
-            exit_code = run_local_docker_command(
+            exit_code = run_docker_command(
                 command=config.run.command,
                 workdir=config.run.workdir,
                 run_dir=run_dir,
@@ -51,7 +51,7 @@ def main(config_path: str) -> None:
             )
 
         status = "success" if exit_code == 0 else "failed"
-        
+
     finally:
         finished_at = now_iso()
         write_run_json(

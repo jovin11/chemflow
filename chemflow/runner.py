@@ -82,7 +82,7 @@ def run_local_command(command: str, workdir: str, run_dir: Path) -> int:
     return result.returncode
 
 # Runs the workload inside a Docker container instead of directly on the host.
-def run_local_docker_command(
+def run_docker_command(
         command: str, 
         workdir: str, 
         run_dir: Path,
