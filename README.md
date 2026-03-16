@@ -14,7 +14,7 @@ This project provides an automated cloud-based pipeline for deep learning tasks 
 
 - Minimize environment setup time
 - Reduce GPU idle time and cost
-- Ensure reproducibility of experiments across sessions
+- Ensure reproducibility of workflow specific environment across instances/machines
 - Make it easy to reuse the same pattern across different models and projects
 
 The pipeline combines:
