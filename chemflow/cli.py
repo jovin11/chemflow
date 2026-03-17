@@ -5,10 +5,12 @@ from chemflow.config import ChemFlowJobConfig
 from chemflow.settings import get_settings_path, load_settings
 from chemflow.runner import run_job
 from chemflow.doctor import check_binary, check_command, check_default_provider, check_settings_file, check_ssh_aliases
+from chemflow.remote import run_ssh_command
 
-app = typer.Typer(help="ChemFlow CLI")
 
 __version__ = "0.1.0" 
+
+app = typer.Typer(help="ChemFlow CLI")
 
 @app.command()
 def version():
@@ -23,18 +25,6 @@ def run(config_path: Path):
     config = ChemFlowJobConfig(**raw_config)
     run_dir = run_job(config, raw_config)
     print(f"Run complete: {run_dir}")
-
-config_app = typer.Typer(help="Inspect ChemFlow settings")
-app.add_typer(config_app, name="config")
-
-@config_app.command("path")
-def config_path():
-    print(get_settings_path())
-
-@config_app.command("show")
-def config_show():
-    settings = load_settings()
-    print(settings.model_dump_json(indent=2))
 
 @app.command()
 def doctor():
@@ -77,6 +67,36 @@ def doctor():
     except Exception as e:
         print(f'[Error] {e}')
 
+# --------------------------------------------------------------
+# config.py
+config_app = typer.Typer(help="Inspect ChemFlow settings")
+app.add_typer(config_app, name="config")
 
+@config_app.command("path")
+def config_path():
+    print(get_settings_path())
 
+@config_app.command("show")
+def config_show():
+    settings = load_settings()
+    print(settings.model_dump_json(indent=2))
+
+# --------------------------------------------------------------
+# remote.py
+remote_app = typer.Typer(help="Run commands on remote machines")
+app.add_typer(remote_app, name="remote")
+
+@remote_app.command("exec")
+def exec_command(host: str, command: str, port: int = 22):
     
+    try:
+        ok, output = run_ssh_command(host, command, port)
+        if ok:
+            print('[OK] remote command succeeded')
+            print(output)
+        else:
+            print('[WARN] remote command failed')
+            print(output)
+
+    except Exception as e:
+        print(f'[Error] {e}')
