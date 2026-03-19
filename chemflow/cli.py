@@ -87,16 +87,15 @@ remote_app = typer.Typer(help="Run commands on remote machines")
 app.add_typer(remote_app, name="remote")
 
 @remote_app.command("exec")
-def exec_command(host: str, command: str, port: int = 22):
-    
-    try:
-        ok, output = run_ssh_command(host, command, port)
-        if ok:
-            print('[OK] remote command succeeded')
-            print(output)
-        else:
-            print('[WARN] remote command failed')
-            print(output)
-
-    except Exception as e:
-        print(f'[Error] {e}')
+def remote_exec(
+    host: str, 
+    command: str, 
+    port: int = typer.Option(22, "--port", "-p"),
+):
+    ok, output = run_ssh_command(host, command, port)
+    if ok:
+        print('[OK] remote command succeeded')
+        print(output)
+    else:
+        print('[WARN] remote command failed')
+        print(output or "(no output)")
