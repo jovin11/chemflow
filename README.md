@@ -2,6 +2,7 @@
 
 # ChemFlow: Automated Cloud-Based Pipeline for Deep Learning Workloads
 
+**ChemFlow** is a focused multi-cloud GPU devops tool that makes high-performance deep learning setup fast and low-friction: it provisions cloud GPUs, attaches storage, launches prebuilt CUDA/container environments, and runs optimized training stacks such as LoRA/PEFT, DeepSpeed, FlashAttention, and CPU offloading with minimal manual setup. It is not a general reproducibility framework, workflow system, or experiment platform. V1 should stay narrow: multi-cloud instance launch, storage sync, SSH/devcontainer access, optimized training images, compatibility checks, and one-command training launch/teardown.
 A modular template for running reproducible GPU workloads on **stateless cloud instances** with **persistent object storage**, **Dockerized environments**, and **automated data sync**.
 
 <!-- Originally built to support large single-cell deep learning models (e.g. scGPT), -->
