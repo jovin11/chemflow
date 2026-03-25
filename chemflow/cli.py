@@ -6,17 +6,18 @@ from chemflow.settings import get_settings_path, load_settings
 from chemflow.runner import run_job
 from chemflow.doctor import check_binary, check_command, check_default_provider, check_settings_file, check_ssh_aliases
 from chemflow.remote import run_ssh_command
-
+from chemflow.bootstrap import get_bootstrap_script_path, run_remote_script
 
 __version__ = "0.1.0" 
 
+# --------------------------------------------------------------
 app = typer.Typer(help="ChemFlow CLI")
 
 @app.command()
 def version():
     print(f"ChemFlow Version: v{__version__}")
 
-
+# runner.py
 @app.command()
 def run(config_path: Path):
     with open(config_path, "r") as f:
@@ -26,6 +27,7 @@ def run(config_path: Path):
     run_dir = run_job(config, raw_config)
     print(f"Run complete: {run_dir}")
 
+# doctor.py
 @app.command()
 def doctor():
     version_commands = {
@@ -95,7 +97,34 @@ def remote_exec(
     ok, output = run_ssh_command(host, command, port)
     if ok:
         print('[OK] remote command succeeded')
-        print(output)
+        print(output or "(no output)")
     else:
         print('[WARN] remote command failed')
         print(output or "(no output)")
+
+# --------------------------------------------------------------
+# bootstrap.py
+# chemflow bootstrap apply generic --host <host>
+# '...' in typer.Option() means the host option is required
+bootstrap_app = typer.Typer(help="Apply remote setup configuration")
+app.add_typer(bootstrap_app, name="bootstrap")
+
+@bootstrap_app.command("apply")
+def bootstrap_apply(
+    profile: str,
+    host: str = typer.Option(..., "--host"), 
+    port: int = typer.Option(22, "--port", "-p"),
+):
+    try:
+        script_path = get_bootstrap_script_path(profile)
+        ok, output = run_remote_script(host, script_path, port)
+        if ok:
+            print('[OK] bootstrap command succeeded')
+            print(output or "(no output)")
+        else:
+            print('[WARN] bootstrap command failed')
+            print(output or "(no output)")
+    except Exception as e:
+        print(f"[ERROR] {e}")
+
+# --------------------------------------------------------------
