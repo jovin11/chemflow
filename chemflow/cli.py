@@ -7,6 +7,7 @@ from chemflow.runner import run_job
 from chemflow.doctor import check_binary, check_command, check_default_provider, check_settings_file, check_ssh_aliases
 from chemflow.remote import run_ssh_command
 from chemflow.bootstrap import get_bootstrap_script_path, run_remote_script
+from chemflow.rclone import handle_rclone_operation
 
 __version__ = "0.1.0" 
 
@@ -69,9 +70,31 @@ def doctor():
     except Exception as e:
         print(f'[Error] {e}')
 
+# sync.py
+@app.command(help="Mirror source data to destination")
+def sync(
+    source_path: str,
+    dest_path: str,
+    dry_run: bool = typer.Option(False, "--dry-run", help="Simulate the command."),
+    verbose: bool = typer.Option(False, "-v", help='Show output verbose.')
+):
+    handle_rclone_operation("sync", source_path, dest_path, dry_run, verbose)
+
+
+@app.command(help="Copy source data to destination without deleting extras")
+def copy(
+    source_path: str,
+    dest_path: str,
+    dry_run: bool = typer.Option(False, "--dry-run", help="Simulate the command."),
+    verbose: bool = typer.Option(False, "-v", help='Show output verbose.')
+):
+    handle_rclone_operation("copy", source_path, dest_path, dry_run, verbose)
+    
+
+
 # --------------------------------------------------------------
 # config.py
-config_app = typer.Typer(help="Inspect ChemFlow settings")
+config_app = typer.Typer(help="Inspect ChemFlow settings.")
 app.add_typer(config_app, name="config")
 
 @config_app.command("path")
@@ -85,7 +108,7 @@ def config_show():
 
 # --------------------------------------------------------------
 # remote.py
-remote_app = typer.Typer(help="Run commands on remote machines")
+remote_app = typer.Typer(help="Run commands on remote machines.")
 app.add_typer(remote_app, name="remote")
 
 @remote_app.command("exec")
@@ -106,7 +129,7 @@ def remote_exec(
 # bootstrap.py
 # chemflow bootstrap apply generic --host <host>
 # '...' in typer.Option() means the host option is required
-bootstrap_app = typer.Typer(help="Apply remote setup configuration")
+bootstrap_app = typer.Typer(help="Apply remote setup configuration.")
 app.add_typer(bootstrap_app, name="bootstrap")
 
 @bootstrap_app.command("apply")
