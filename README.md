@@ -1,105 +1,132 @@
 <!-- README.md -->
 
-# ChemFlow: Automated Cloud-Based Pipeline for Deep Learning Workloads
+# ChemFlow
 
-**ChemFlow** is a focused multi-cloud GPU devops tool that makes high-performance deep learning setup fast and low-friction: it provisions cloud GPUs, attaches storage, launches prebuilt CUDA/container environments, and runs optimized training stacks such as LoRA/PEFT, DeepSpeed, FlashAttention, and CPU offloading with minimal manual setup. It is not a general reproducibility framework, workflow system, or experiment platform. V1 should stay narrow: multi-cloud instance launch, storage sync, SSH/devcontainer access, optimized training images, compatibility checks, and one-command training launch/teardown.
+**ChemFlow** is a CLI tool for making cloud GPU workflows faster to set up and easier to repeat.
 
-A modular template for running reproducible GPU workloads on **stateless cloud instances** with **persistent object storage**, **Dockerized environments**, and **automated data sync**.
-
-<!-- Originally built to support large single-cell deep learning models (e.g. scGPT), -->
-This pipeline is **model-agnostic** and can be reused for any heavy GPU workflow.
-
-
-## Overview
-
-This project provides an automated cloud-based pipeline for deep learning tasks that run on remote GPUs. It is designed to:
-
-- Minimize environment setup time
-- Reduce GPU idle time and cost
-- Ensure reproducibility of workflow specific environment across instances/machines
-- Make it easy to reuse the same pattern across different models and projects
-
-The pipeline combines:
-
-> _**Cloud GPU compute**_ (e.g. Lambda Cloud or similar)
-
-> _**Cloud object storage**_ (e.g. Azure Blob, S3, GCS)
-
-> _**Docker**_ for reproducible environments
-
-> _**rclone**_ for efficient, incremental data sync
-
+It automates the painful parts of my research workflow around remote GPU instances:
+- checking local tooling
+- running remote commands over SSH
+- applying repeatable bootstrap/setup scripts
+- syncing data between local storage, cloud object storage, and remote machines using `rclone`
 
 ## Why this exists
+Using disposable cloud GPU instances is powerful, but the setup process is often:
+- slow
+- repetitive
+- easy to break
+- expensive when GPUs sit idle during environment preparation
 
-Typical cloud GPU usage is:
+ChemFlow exists to reduce that friction by turning repeated setup steps into a reusable CLI workflow.
 
-- Slow to set up
-- Easy to break
-- Expensive if GPUs sit idle
-- Hard to reproduce later
+## Current MVP scope
+ChemFlow currently supports:
 
-This pipeline is designed to:
+- **`doctor`** — check local readiness (`docker`, `rclone`, `ssh`, `git`, settings)
+- **`remote exec`** — run commands on a remote machine over SSH
+- **`bootstrap apply`** — apply reusable remote setup profiles such as `generic`
+- **`sync`** — run `rclone sync`
+- **`copy`** — run `rclone copy`
 
-- **Shrink setup time** with prebuilt Docker images  
-- **Reduce idle GPU cost** by treating GPU instances as disposable  
-- **Make experiments reproducible** via containerized environments and object storage  
-- **Generalise** across projects: plug in any model as a “guest” workload
-
+This can support a practical workflow where:
+1. a cloud GPU instance is created manually
+2. ChemFlow prepares the instance
+3. data is synced in/out efficiently
+4. interactive work continues through SSH / VS Code / notebooks
 
 ## Core ideas
+- **Disposable GPU instances**  
+  Treat remote GPU machines as temporary compute, not permanent state.
 
-- **Stateless GPU instances**: GPU VMs are treated as disposable; no important data lives on them. Everything needed is pulled at startup; everything produced is pushed back before shutdown.
-- **Stateful/Persistent cloud storage**: datasets, checkpoints, and outputs live in object storage (e.g. Azure Blob, S3, GCS).
-- **Containerised environments**: Docker images define CUDA, libraries, and tooling.
-- **Automated data sync**: `rclone` (or similar) moves data between local ↔ cloud storage ↔ GPU instance.
-- **Two configuration levels**:
-  - A **generic configuration** setup for lighter GPU tasks.
-  - An **advanced configuration** for heavy transformer workloads.
+- **Persistent object storage**  
+  Keep datasets, checkpoints, and outputs in cloud storage rather than on the instance.
 
-For more detail, see [docs/architecture.md](docs/architecture.md).
+- **Containerised environments**  
+  Use Docker to make environment setup faster and more repeatable.
 
+- **Scripted bootstrap**  
+  Capture repeated remote setup steps in reusable bash profiles.
 
-## What you can use this for
-
-- Preprocessing and analysis on a remote GPU
-- Training / fine-tuning deep learning models
-- Running repeatable experiment pipelines for research projects
-- Using the **same pattern** across different models and datasets
+- **Simple CLI primitives**  
+  Build a small set of reliable commands rather than an overcomplicated platform.
 
 
 ## Architecture
-
 ![High-level architecture of the pipeline](./docs/img/architecture_diagram.png)
 
-#### High-level workflow
-1. **Sync data to cloud storage** from your local machine.
-2. **Launch a GPU instance** (e.g. A100 on a cloud provider).
-3. **Start a Docker container** on the instance using the provided image/template.
-4. **Sync data into the container**, run your workload, save outputs.
-5. **Sync results back** to storage and optionally down to local.
+This diagram shows the workflow ChemFlow is designed to support: local storage, object storage, remote GPU compute, and containerised environments connected through scripted sync/setup steps.
 
-Each step is scripted so that a full run becomes “configure → launch → run → tear down”.
+## Example workflow
 
+```bash
+chemflow doctor
+chemflow remote exec <host> "pwd"
+chemflow bootstrap apply generic --host <host>
+chemflow sync ./<local_dir> <remote>:<storage_namespace>/<target_dir> --dry-run -v
+chemflow copy <remote>:<storage_namespace>/<source_dir> /<destination_dir> --dry-run -v
+```
 
-## Repository layout (proposed)
+## Installation
 
+```bash
+pip install -e .
+```
+
+Then verify the CLI:
+
+```bash
+chemflow version
+chemflow doctor
+```
+
+## Configuration
+
+ChemFlow uses two config layers:
+
+- **Global settings**: machine/user defaults stored at
+```~/.config/chemflow/config.yaml```
+
+- **Job config**: per-run YAML files used by commands like ```chemflow run```
+
+You can inspect the current settings path with:
+```bash
+chemflow config path
+chemflow config show
+```
+
+## Repository layout
 ```text
 .
-├── docker/
-│   ├── Dockerfile.generic           # Minimal image for generic GPU tasks
-│   └── Dockerfile.advanced.example  # Template for heavy, model-specific workloads
-├── config/
-│   ├── rclone.conf.example          # Example rclone config (no secrets)
-│   └── devcontainer.example.json    # Example VS Code devcontainer config
-├── scripts/
-│   ├── sync_local_to_cloud.sh       # Local → cloud storage (template)
-│   ├── sync_cloud_to_instance.sh    # Cloud storage → GPU instance
-│   ├── sync_instance_to_cloud.sh    # GPU instance → cloud storage
-│   └── run_workload.sh              # Example entrypoint inside the container
+├── chemflow/
+│   ├── cli.py
+│   ├── config.py
+│   ├── settings.py
+│   ├── doctor.py
+│   ├── remote.py
+│   ├── bootstrap.py
+│   ├── rclone.py
+│   ├── runner.py
+│   ├── provenance.py
+│   └── bootstrap/
+│       └── generic.sh
+├── docs/
+│   ├── architecture.md
+│   └── img/
+│       └── architecture_diagram.png
 ├── examples/
-│   └── generic_workflow/            # Simple end-to-end toy example
-└── docs/
-    └── architecture.md              # Detailed design + rationale
+├── tests/
+├── README.md
+└── pyproject.toml
+```
 
+## Roadmap
+Planned extensions, driven by real research workflow needs:
+- richer bootstrap profiles
+- Docker-specific helpers
+- stronger remote setup automation
+- cloud-provider integration where useful
+- more specialized profiles for heavy DL environments
 
+# Status
+ChemFlow is an actively evolving research infrastructure tool.
+Its development is driven by real cloud-based deep learning workflow requirements.
